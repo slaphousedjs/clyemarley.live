@@ -32,9 +32,9 @@ window.NEXT_WAVE = {
       date: "2026-12-03",
       title: "Grand opening",
       sets: [
-        { artist: "Hip Hop Heavy", ig: "@hiphop_heavy", file: "2026-12-03/2026-12-03_Hip-Hop-Heavy_NextWave.mp4", length: "", size: "" },
-        { artist: "Tommy Hines", ig: "@_tommyhines", file: "2026-12-03/2026-12-03_Tommy-Hines_NextWave.mp4", length: "", size: "" },
-        { artist: "Gneiss Vibes", ig: "@gneissvibe", file: "2026-12-03/2026-12-03_Gneiss-Vibes_NextWave.mp4", length: "", size: "" }
+        { artist: "Hip Hop Heavy", ig: "@hiphop_heavy", file: "Next Wave 12-3-26/Hip Hop Heavy.MOV", length: "2:10", size: "453 MB" },
+        { artist: "Tommy Hines", ig: "@_tommyhines", file: "Next Wave 12-3-26/tommy hines - synced.mp4", length: "7:49", size: "1.55 GB" },
+        { artist: "Gneiss Vibes", ig: "@gneissvibe", file: "Next Wave 12-3-26/Gneiss Vibes.MOV", length: "1:43", size: "353 MB" }
       ]
     }
   ]
