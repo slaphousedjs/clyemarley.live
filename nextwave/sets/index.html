@@ -5,183 +5,487 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Next Wave sets</title>
-<meta name="claude:search" content="An archive of recorded 10-minute live sets from a listening-party series, grouped by night. Visitors search for an artist, play a preview and download the full video file. Dark late-night broadcast look in black, gold and neon purple, like a TV block's video vault or a DJ's performance library.">
+<meta name="claude:search" content="The set archive for a community open mic broadcast from the Vibe Ship: every recorded performance, grouped by night. Visitors find their set, play it, download their set for free. Black space background with an amber radar sweep, scanlines and wide futuristic type, like a starship's transmission log or a video vault.">
+<meta name="theme-color" content="#0a0c10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#08070c;--panel:#14111c;--line:#2a2436;--gold:#f5c451;--violet:#b967ff;--ink:#f4f1ea;--dim:#b8b1c7}
+:root{
+  color-scheme:dark;
+  --bg:#0a0c10; --panel:#0f1218; --amber:#ffb347; --amber-dim:rgba(255,179,71,.5);
+  --amber-faint:rgba(255,179,71,.12); --text:#ffe2b8; --muted:#b9a58a; --white:#fff;
+  --cyan:#7cf7ff; --pink:#ff4fd8;
+  --display:'Michroma',sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-header{border-bottom:2px solid var(--gold);background:#0d0a14}
-h1,h2,h3{font-family:"Chakra Petch",Barlow,sans-serif;line-height:1.05;margin:0}
-h1{font-size:clamp(36px,7vw,58px);color:var(--gold)}
-.tag{font-family:"Chakra Petch",sans-serif;font-weight:600;color:var(--violet);font-size:clamp(17px,2.4vw,22px);margin:.35em 0 0}
-.sub{color:var(--dim);max-width:62ch;margin:14px 0 22px}
-.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-input[type=search]{flex:1 1 240px;max-width:420px;height:46px;padding:0 14px;font:16px Barlow,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px}
-input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--mono);font-size:17px;line-height:1.55;overflow-x:clip}
+a{color:var(--amber)}a:hover{color:var(--white)}
+::selection{background:var(--amber);color:var(--bg)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.scan{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 5px)}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.65) 100%)}
+main,header,footer{position:relative;z-index:2}
+
+.bar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px clamp(18px,4vw,48px);background:rgba(10,12,16,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--amber-dim);font-size:13px;letter-spacing:3px;text-transform:uppercase}
+.bar .sig{color:var(--amber);display:flex;align-items:center;gap:10px}
+.bar nav{display:flex;gap:18px}
+.bar nav a{text-decoration:none;color:var(--muted)}.bar nav a:hover{color:var(--amber)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);animation:pulse 1.6s ease-in-out infinite}
+
+.wrap{width:min(1180px,100% - 36px);margin-inline:auto}
+section{padding:clamp(60px,9vw,110px) 0}
+.label{font-size:13px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin:0 0 14px}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(28px,4.6vw,48px);line-height:1.1;color:var(--white);margin:0 0 22px}
+
+.preview-note{position:relative;z-index:3;margin:0;padding:10px clamp(18px,4vw,48px);background:var(--amber-faint);border-bottom:1px solid var(--amber-dim);font-size:14px;color:var(--text)}
+
+.hero{min-height:calc(88vh - 56px);display:flex;align-items:center;padding:56px 0}
+.boot{font-size:clamp(13px,1.6vw,16px);color:var(--amber);letter-spacing:2px;min-height:5em;margin:0 0 26px;white-space:pre-line}
+.boot .cur{display:inline-block;width:.6em;height:1em;background:var(--amber);vertical-align:-2px;margin-left:4px;animation:blink 1s steps(1) infinite}
+.title{font-family:var(--display);font-weight:400;font-size:min(11vw,132px);line-height:.98;letter-spacing:-1px;color:var(--white);margin:0}
+.title .w{display:inline-block;opacity:0;transform:translateY(30px);filter:blur(10px);transition:all .45s cubic-bezier(.2,.7,.2,1)}
+.title.on .w{opacity:1;transform:none;filter:none}
+.title.glitch{animation:glitch .35s steps(2) 1}
+.sub{font-family:var(--display);font-size:clamp(15px,2.4vw,28px);letter-spacing:.3em;color:var(--amber);margin:22px 0 14px}
+.tag{font-size:clamp(16px,2vw,20px);max-width:640px;margin:0 0 34px}
+.fade{opacity:0;transform:translateY(16px);transition:opacity .4s ease,transform .4s ease}
+.fade.on{opacity:1;transform:none}
+
+.cta{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:18px 28px;min-height:52px;background:var(--amber);color:var(--bg);font-family:var(--display);font-size:clamp(13px,1.5vw,16px);letter-spacing:3px;text-decoration:none;border:none;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.cta:hover{color:var(--bg);box-shadow:0 0 40px rgba(255,179,71,.55)}
+.cta svg{width:18px;height:18px;flex:none}
+.cta.ghost{background:transparent;color:var(--amber);border:2px solid var(--amber)}
+.cta.ghost:hover{color:var(--white);border-color:var(--white);box-shadow:none}
+.cta[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px;margin-top:30px}
+.card{position:relative;padding:28px 24px;background:rgba(15,18,24,.85);border:1px solid var(--amber-dim);transition:transform .25s ease,border-color .25s ease}
+.card:hover{border-color:var(--amber)}
+.card .big{font-family:var(--display);font-size:clamp(30px,4vw,42px);color:var(--white);display:block;margin-bottom:4px}
+.card .kind{display:block;font-size:13px;letter-spacing:3px;color:var(--amber);margin-bottom:12px}
+.card p{margin:0}
+.card::before,.card::after{content:"";position:absolute;width:18px;height:18px;border-color:var(--amber);border-style:solid}
+.card::before{top:-2px;left:-2px;border-width:2px 0 0 2px}
+.card::after{bottom:-2px;right:-2px;border-width:0 2px 2px 0}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.on{opacity:1;transform:none}
+
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 36px;padding:14px;background:rgba(15,18,24,.9);border:2px solid var(--amber-dim)}
+.tools input{flex:1 1 220px;max-width:380px;min-height:48px;background:var(--bg);border:1px solid var(--amber-dim);color:var(--white);font:inherit;font-size:16px;padding:10px 14px}
+.tools input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,179,71,.2)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
-.chips button{flex:none;height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--violet);border-color:var(--violet);color:#0d0a14}
-.night{max-width:1240px;margin:0 auto 48px}
-.night h2{font-size:clamp(24px,3.6vw,34px);color:var(--ink);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:20px}
-.night h2 small{font:500 15px Barlow,sans-serif;color:var(--dim)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px}
-.set{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.set.hit{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
-.screen{aspect-ratio:16/9;background:#000;position:relative}
-.screen video,.screen svg{display:block;width:100%;height:100%;object-fit:contain}
-.meta{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
-.meta h3{font-size:21px;color:var(--gold)}
-.info{margin:0;color:var(--dim);font-size:15px}
-.acts{display:flex;gap:10px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
-.dl,.cp{height:46px;display:inline-flex;align-items:center;justify-content:center;padding:0 18px;border-radius:10px;font:600 16px Barlow,sans-serif;text-decoration:none;cursor:pointer}
-.dl{flex:1 1 150px;background:var(--gold);color:#120e05;border:0}
-.cp{flex:0 1 auto;background:transparent;color:var(--violet);border:1px solid var(--violet)}
-#empty{text-align:center;color:var(--dim)}
-.note{max-width:1240px;margin:0 auto 18px;color:var(--dim);font-size:14px}
-footer{border-top:1px solid var(--line);color:var(--dim);font-size:15px}
-footer p{max-width:1240px;margin:0 auto}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#0d0a14;padding:12px 18px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
-#toast.on{opacity:1}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.chips button{flex:none;min-height:48px;padding:0 16px;background:transparent;border:1px solid var(--amber-dim);color:var(--text);font-family:var(--display);font-size:13px;letter-spacing:1px;cursor:pointer;transition:all .2s}
+.chips button:hover{border-color:var(--amber)}
+.chips button[aria-pressed=true]{background:var(--amber-faint);border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber);color:var(--white)}
+
+.night{margin-bottom:64px}
+.night-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 20px;border-bottom:1px solid var(--amber-dim);padding-bottom:14px;margin-bottom:24px}
+.night-head h3{font-family:var(--display);font-weight:400;font-size:clamp(22px,3.4vw,34px);line-height:1.1;color:var(--white);margin:0}
+.night-head .label{margin:0 0 8px}
+.badge.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber);animation:pulse 1.6s ease-in-out infinite}
+.badge.off{border-color:var(--amber-dim);background:transparent;color:var(--muted)}
+.arch{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:2px;background:var(--amber-dim);border:2px solid var(--amber-dim)}
+.arow{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:14px 16px;background:rgba(10,12,16,.94)}
+.arow b{font-family:var(--display);font-weight:400;font-size:15px;color:var(--white);overflow-wrap:anywhere}
+.arow a,.arow span{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.arow a{color:var(--amber);min-height:44px;display:inline-flex;align-items:center}
+.night.archived .night-head h3{color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--amber);background:var(--amber-faint);font-size:12px;letter-spacing:2px;color:var(--amber);text-transform:uppercase}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:22px}
+.mon{position:relative;display:flex;flex-direction:column;padding:10px;background:linear-gradient(160deg,#1a1d24,#0c0e12);border:2px solid var(--amber-dim);box-shadow:0 20px 50px rgba(0,0,0,.5);transition:border-color .25s,transform .25s}
+.mon:hover{border-color:var(--amber)}
+.mon.hit{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyan),0 0 40px rgba(124,247,255,.25)}
+.mon::before,.mon::after{content:"";position:absolute;width:22px;height:22px;border:0 solid var(--amber);z-index:3}
+.mon::before{top:-6px;left:-6px;border-width:3px 0 0 3px}
+.mon::after{bottom:-6px;right:-6px;border-width:0 3px 3px 0}
+.mon-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;letter-spacing:2px;color:var(--amber);padding:0 2px 8px;text-transform:uppercase}
+.rec{display:inline-flex;align-items:center;gap:6px;color:#ff6b6b}
+.rec i{width:8px;height:8px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 8px #ff4d4d;animation:pulse 1.2s ease-in-out infinite}
+.screen{position:relative;aspect-ratio:9/16;background:#000;overflow:hidden;border:1px solid rgba(255,179,71,.35)}
+.screen video,.screen svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.crt{position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.55) 100%)}
+.play{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;color:var(--white)}
+.play span{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:2px solid var(--amber);background:rgba(10,12,16,.6);transition:transform .2s,box-shadow .2s}
+.play:hover span{transform:scale(1.08);box-shadow:0 0 30px rgba(255,179,71,.5)}
+.play svg{position:static;width:24px;height:24px}
+.mon.live .play{opacity:0}
+.mon.live .play:hover{opacity:1}
+.hud{position:absolute;z-index:2;left:10px;right:10px;bottom:10px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:rgba(255,226,184,.9);text-shadow:0 0 6px #000;pointer-events:none}
+.meter{display:flex;gap:3px;align-items:flex-end;height:16px}
+.meter span{width:3px;height:4px;background:var(--amber);opacity:.5}
+.mon.live .meter span{opacity:1;animation:eq 1s ease-in-out infinite}
+.mon.live .meter span:nth-child(2){animation-delay:.15s}.mon.live .meter span:nth-child(3){animation-delay:.3s}.mon.live .meter span:nth-child(4){animation-delay:.45s}
+.who{padding:14px 2px 4px}
+.who h4{font-family:var(--display);font-weight:400;font-size:17px;line-height:1.2;color:var(--white);margin:0;overflow-wrap:anywhere}
+.who p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.acts{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:12px}
+.acts .cta{width:100%;padding:12px 14px;min-height:48px;font-size:12px;letter-spacing:2px;justify-content:space-between}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.parts .cta{min-height:44px;padding:10px;font-size:11px;letter-spacing:1px}
+.parts .cta:only-child{grid-column:1/-1}
+.acts .cta em{font-style:normal;font-family:var(--mono);font-weight:600;letter-spacing:1px;font-size:13px}
+.copy{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;letter-spacing:1px;cursor:pointer;min-height:40px;text-decoration:underline;text-underline-offset:3px}
+.copy:hover{color:var(--amber)}
+#empty{color:var(--muted)}
+
+
+footer{padding:50px 0 70px;border-top:1px solid var(--amber-dim);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,calc(100% + 60px));visibility:hidden;z-index:60;background:var(--amber);color:var(--bg);padding:14px 22px;font-weight:600;letter-spacing:1px;max-width:calc(100% - 32px);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+
+@keyframes pulse{50%{opacity:.35}}
+@keyframes blink{50%{opacity:0}}
+@keyframes eq{0%,100%{height:4px}50%{height:16px}}
+@keyframes glitch{0%{text-shadow:-6px 0 var(--cyan),6px 0 var(--pink);transform:translateX(3px)}50%{text-shadow:5px 0 var(--cyan),-5px 0 var(--pink);transform:translateX(-3px)}100%{text-shadow:none;transform:none}}
+@keyframes dock{from{opacity:0;transform:perspective(1200px) rotateX(35deg) translateY(60px) scale(.9)}to{opacity:1;transform:none}}
+
+@media (max-width:720px){
+  .bar nav{display:none}
+  .sub{letter-spacing:.14em}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:14px}
+  .acts .cta{font-size:11px;letter-spacing:1px;padding:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .title .w,.fade,.reveal{opacity:1;transform:none;filter:none}
+  html{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
-<header class="band">
-  <div class="wrap">
-    <h1>THE NEXT WAVE</h1>
-    <p class="tag">Live from the Vibe Ship</p>
-    <p class="sub">Every set from every night. Find yours, watch it here, and tap Download to save the full video.</p>
-    <div class="tools">
-      <label for="q" class="sr">Search by artist</label>
-      <input id="q" type="search" placeholder="Search by artist" autocomplete="off">
-      <div id="nights" class="chips" aria-label="Pick a night"></div>
-    </div>
-  </div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="scan" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="bar">
+  <span class="sig"><span class="dot" aria-hidden="true"></span>Vibe Ship · Archive</span>
+  <nav aria-label="Page"><a href="#how">How it works</a><a href="#archive">Find your set</a><a href="/nextwave">RSVP</a></nav>
 </header>
-<main class="band">
-  <p id="demo" class="note" hidden>Sample sets shown. Real performances appear here once videos are uploaded.</p>
-  <div id="list"></div>
-  <p id="empty" hidden>No sets match that search.</p>
+
+
+<main>
+  <section class="hero" aria-labelledby="t">
+    <div class="wrap">
+      <p class="boot" id="boot" aria-hidden="true"></p>
+      <h1 class="title" id="t"><span class="w">THE&nbsp;NEXT</span><br><span class="w">WAVE</span></h1>
+      <p class="sub fade" data-d="1">TRANSMISSION ARCHIVE</p>
+      <p class="tag fade" data-d="2">Every set from the latest broadcasts. Find yours, watch it here, download it free and post it.</p>
+      <div class="fade" data-d="3">
+        <a class="cta" href="#archive">FIND YOUR SET
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="howH">
+    <div class="wrap">
+      <p class="label reveal">&gt; Cargo manifest</p>
+      <h2 id="howH" class="reveal">How to take your set home.</h2>
+      <div class="cards">
+        <article class="card reveal tilt"><span class="big">FREE</span><span class="kind">YOUR SET</span><p>Every part of your set, cut vertical and ready for Reels and Shorts. Download it, post it, and tag @nextwaveopenmic.</p></article>
+        <article class="card reveal tilt"><span class="big">YOUTUBE</span><span class="kind">FOREVER</span><p>Files stay up here for a limited time. After that, every set lives on the Next Wave YouTube channel for good.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="archive" aria-labelledby="archH">
+    <div class="wrap">
+      <p class="label reveal">&gt; Flight logs</p>
+      <h2 id="archH" class="reveal">Find your set.</h2>
+      <div class="tools reveal">
+        <label for="q" class="sr">Search by artist</label>
+        <input id="q" type="search" placeholder="Search by artist" autocomplete="off">
+        <div class="chips" id="nights" role="group" aria-label="Pick a night"></div>
+      </div>
+      <div id="list"></div>
+      <p id="empty" hidden>No sets match that search.</p>
+    </div>
+  </section>
 </main>
-<footer class="band"><p>Recorded live at The Pub @ EAV in East Atlanta Village. Presented by Slap House Media. Tag @atlantavibesdealer when you post your set.</p></footer>
-<div id="toast" role="status" aria-live="polite"></div>
+
+<footer>
+  <div class="wrap">
+    <span>Slap House Media presents · Curated by Vibe Dealer · Recorded live at The Pub @ EAV</span>
+    <span><a href="mailto:slaphousedjs@gmail.com">slaphousedjs@gmail.com</a> · <a href="https://instagram.com/atlantavibesdealer" target="_blank" rel="noopener">@atlantavibesdealer</a></span>
+  </div>
+</footer>
+
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
 <script src="performances.js"></script>
 <script>
 {
-  const data = window.NEXT_WAVE || {events: []};
-  const base = (data.mediaBase || "").trim();
-  const demo = !base;
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-  const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const url = p => base + String(p || "").split("/").map(encodeURIComponent).join("/");
-  const day = d => { const [y, m, n] = d.split("-").map(Number); return new Date(y, m - 1, n); };
-  const fmt = d => day(d).toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", year: "numeric"});
-  const short = d => day(d).toLocaleDateString("en-US", {month: "short", day: "numeric"});
+const $ = s => document.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
 
-  const events = (data.events || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  events.forEach(e => (e.sets || []).forEach(s => s.id = "set-" + slug(e.date + "-" + s.artist)));
+/* ---- sky + radar, same as the RSVP page ---- */
+const sky = $('#sky'), ctx = sky.getContext('2d');
+let W, H, stars = [], mx = .5, my = .5, sweepPrev = 0;
+const blips = Array.from({length:6}, () => ({a:Math.random()*Math.PI*2, r:.25+Math.random()*.7, t:-9}));
+function size(){
+  const dpr = Math.min(devicePixelRatio||1, 2);
+  W = innerWidth; H = innerHeight;
+  sky.width = W*dpr; sky.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  stars = Array.from({length: Math.round(W*H/5000)}, () => ({x:Math.random()*W, y:Math.random()*H, z:Math.random()*.9+.1}));
+}
+size(); addEventListener('resize', size);
+addEventListener('pointermove', e => { mx = e.clientX/W; my = e.clientY/H; });
+function draw(t){
+  ctx.clearRect(0,0,W,H);
+  const px = (mx-.5)*30, py = (my-.5)*30;
+  for(const s of stars){
+    const tw = .5 + .5*Math.sin(t/700 + s.x);
+    ctx.fillStyle = `rgba(255,236,210,${.25 + .6*s.z*tw})`;
+    ctx.fillRect(s.x + px*s.z, s.y + py*s.z - (scrollY*.05*s.z % H), s.z*1.8, s.z*1.8);
+  }
+  const R = Math.min(W,H)*.42, cx = W*.72 + px, cy = H*.5 + py - Math.min(scrollY*.15, H*.9);
+  ctx.strokeStyle = 'rgba(255,179,71,.18)'; ctx.lineWidth = 1;
+  for(let i=1;i<=4;i++){ ctx.beginPath(); ctx.arc(cx,cy,R*i/4,0,Math.PI*2); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(cx-R,cy); ctx.lineTo(cx+R,cy); ctx.moveTo(cx,cy-R); ctx.lineTo(cx,cy+R); ctx.stroke();
+  const ang = reduce ? 1 : (t/4000)*Math.PI*2 % (Math.PI*2);
+  if(ctx.createConicGradient){
+    const g = ctx.createConicGradient(ang-Math.PI/2.4, cx, cy);
+    g.addColorStop(0,'rgba(255,179,71,0)'); g.addColorStop(.115,'rgba(255,179,71,.32)'); g.addColorStop(.116,'rgba(255,179,71,0)'); g.addColorStop(1,'rgba(255,179,71,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fill();
+  }
+  for(const b of blips){
+    const d = ((ang - b.a) % (Math.PI*2) + Math.PI*2) % (Math.PI*2);
+    const dp = ((sweepPrev - b.a) % (Math.PI*2) + Math.PI*2) % (Math.PI*2);
+    if(d < dp) b.t = t;
+    const age = (t - b.t)/1600;
+    if(age >= 0 && age < 1){
+      ctx.fillStyle = `rgba(255,179,71,${1-age})`; ctx.shadowColor = '#ffb347'; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(cx+Math.cos(b.a)*R*b.r, cy+Math.sin(b.a)*R*b.r, 5, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+    }
+  }
+  sweepPrev = ang;
+  if(!reduce) requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
 
-  const ship = name => `<svg viewBox="0 0 320 180" role="img" aria-label="Sample preview for ${esc(name)}">
-    <rect width="320" height="180" fill="#0b0814"/>
-    ${[[30,30],[80,150],[140,22],[250,40],[290,140],[200,160],[60,90],[270,90],[110,60],[225,120]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.2" fill="#f4f1ea" opacity=".6"/>`).join("")}
-    <ellipse cx="160" cy="136" rx="60" ry="7" fill="#b967ff" opacity=".45"/>
-    <ellipse cx="160" cy="98" rx="96" ry="32" fill="#17131f" stroke="#f5c451" stroke-width="2"/>
-    <path d="M70 104 Q160 134 250 104" fill="none" stroke="#2a2436" stroke-width="6"/>
-    <ellipse cx="160" cy="74" rx="40" ry="20" fill="#b967ff" fill-opacity=".28" stroke="#b967ff" stroke-width="2"/>
-    ${[116,160,204].map(x=>`<circle cx="${x}" cy="98" r="15" fill="#0b0814" stroke="#f5c451" stroke-width="2"/><circle cx="${x}" cy="98" r="5" fill="#f5c451"/>`).join("")}
-    <text x="14" y="24" fill="#b967ff" font-family="Chakra Petch,sans-serif" font-size="13" font-weight="700">SAMPLE</text>
+/* ---- helpers ---- */
+const day = d => { const [y,m,n] = String(d).split('-').map(Number); return new Date(y, m-1, n); };
+const fmt = d => day(d).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'});
+const short = d => day(d).toLocaleDateString('en-US', {month:'short', day:'numeric'});
+const hash = s => { let h = 7; for(const c of String(s)) h = (h*31 + c.charCodeAt(0)) >>> 0; return h; };
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const media = p => data.mediaBase + String(p || '').split('/').map(encodeURIComponent).join('/');
+const filesOf = s => (Array.isArray(s.parts) && s.parts.length ? s.parts : [s.edit || s.file]).filter(Boolean);
+/* a night closes on its downloadsUntil date; nights the broadcast desk publishes close keepDays after the show; others stay open */
+const closeAt = e => e.downloadsUntil ? new Date(e.downloadsUntil) : e.fromDesk ? new Date(Date.parse(e.date + 'T20:00:00-05:00') + (data.keepDays || 7) * 864e5) : null;
+const fmtClose = d => d.toLocaleString('en-US', {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZone:'America/New_York'});
+const left = ms => { const d = Math.floor(ms/864e5), h = Math.floor(ms/36e5) % 24, m = Math.floor(ms/6e4) % 60; return d ? `${d}D ${String(h).padStart(2,'0')}H` : `${h}H ${String(m).padStart(2,'0')}M`; };
+const initials = n => String(n).split(/\s+/).map(w => w[0]).join('').slice(0,3).toUpperCase();
+
+/* sample cover art: the ship on a vertical screen */
+function cover(s, i){
+  const h = hash(s.id), r = 40 + h % 30;
+  const st = Array.from({length:14}, (_, k) => { const a = hash(s.id + k); return `<circle cx="${a % 180}" cy="${(a >> 8) % 320}" r="${.6 + (a % 10)/10}" fill="#ffecd2" opacity="${.3 + (a % 7)/10}"/>`; }).join('');
+  return `<svg viewBox="0 0 180 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><radialGradient id="g${i}" cx="50%" cy="44%" r="60%"><stop offset="0" stop-color="#2a1d0c"/><stop offset="1" stop-color="#07080b"/></radialGradient></defs>
+    <rect width="180" height="320" fill="url(#g${i})"/>${st}
+    <g fill="none" stroke="#ffb347" stroke-opacity=".22"><circle cx="90" cy="140" r="${r}"/><circle cx="90" cy="140" r="${r*1.6}"/><path d="M0 140h180M90 0v320"/></g>
+    <ellipse cx="90" cy="186" rx="46" ry="5" fill="#ffb347" opacity=".25"/>
+    <ellipse cx="90" cy="150" rx="62" ry="20" fill="#141822" stroke="#ffb347" stroke-width="1.6"/>
+    <ellipse cx="90" cy="134" rx="26" ry="13" fill="#7cf7ff" fill-opacity=".14" stroke="#7cf7ff" stroke-opacity=".6"/>
+    ${[62,90,118].map(x => `<circle cx="${x}" cy="152" r="9" fill="#0a0c10" stroke="#ffb347" stroke-width="1.4"/><circle cx="${x}" cy="152" r="3" fill="#ffb347"/>`).join('')}
+    <text x="90" y="246" text-anchor="middle" fill="#fff" font-family="Michroma,sans-serif" font-size="13">${esc(initials(s.artist))}</text>
+    <text x="90" y="266" text-anchor="middle" fill="#ffb347" font-family="IBM Plex Mono,monospace" font-size="7" letter-spacing="2">VIBE SHIP EDIT</text>
   </svg>`;
+}
 
-  const screen = s => {
-    if (demo) return ship(s.artist);
-    const src = url(s.preview || s.file);
-    const poster = s.poster ? ` poster="${esc(url(s.poster))}" preload="none"` : ` preload="metadata"`;
-    return `<video controls playsinline${poster} src="${esc(src)}${s.poster ? "" : "#t=0.5"}"></video>`;
-  };
+function screen(s, i){
+  const first = s.preview || filesOf(s)[0];
+  if(!data.mediaBase || !first) return cover(s, i);
+  const src = media(first);
+  const poster = s.poster ? ` poster="${esc(media(s.poster))}"` : '';
+  return `<video playsinline preload="none"${poster} src="${esc(src)}${s.poster ? '' : '#t=' + (s.thumbAt ?? data.thumbAt ?? 10)}"></video>`;
+}
 
-  const card = s => {
-    const file = String(s.file || "").split("/").pop();
-    const info = [s.length, s.size, s.ig].filter(Boolean).map(esc).join(" · ");
-    return `<article class="set" id="${esc(s.id)}" data-name="${esc(String(s.artist).toLowerCase())}">
-      <div class="screen">${screen(s)}</div>
-      <div class="meta">
-        <h3>${esc(s.artist)}</h3>
-        ${info ? `<p class="info">${info}</p>` : ""}
-        <div class="acts">
-          <a class="dl" href="${demo ? "#" + esc(s.id) : esc(url(s.file))}" download="${esc(file)}">Download</a>
-          <button class="cp" type="button" data-id="${esc(s.id)}">Copy link</button>
+let data = {events:[]};
+
+function render(){
+  const now = Date.now();
+  const events = data.events.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  events.forEach(e => { e.closes = closeAt(e); e.open = !e.archived && (!e.closes || now < e.closes); (e.sets||[]).forEach(s => { s.id = s.id || slug(e.date + '-' + s.artist); }); });
+  events.sort((a,b) => (b.open - a.open) || String(b.date).localeCompare(String(a.date)));
+  let ch = 0;
+  $('#list').innerHTML = events.map(e => {
+    const n = (e.sets||[]).length;
+    if(!e.open){
+      const rows = (e.sets||[]).map(s => {
+        const yt = s.youtube || e.youtube || data.youtube;
+        return `<div class="arow" id="set-${esc(s.id)}" data-name="${esc(String(s.artist).toLowerCase())}"><b>${esc(s.artist)}</b>${yt ? `<a href="${esc(yt)}" target="_blank" rel="noopener">Watch on YouTube</a>` : `<span>On YouTube soon</span>`}</div>`;
+      }).join('');
+      return `<div class="night archived reveal" data-date="${esc(e.date)}">
+        <div class="night-head">
+          <div><p class="label">&gt; Flight log · ${esc(fmt(e.date))}</p><h3>${esc(e.title || short(e.date) + ' broadcast')}</h3></div>
+          <span class="badge off">Signal archived · ${n} set${n===1?'':'s'}</span>
         </div>
+        <div class="arch">${rows}</div>
+      </div>`;
+    }
+    const cards = (e.sets||[]).map(s => {
+      ch++;
+      const files = filesOf(s);
+      const meta = [s.ig, s.length, files.length > 1 && `${files.length} parts`].filter(Boolean).map(esc).join(' · ');
+      const dl = files.map((f, k) => `<a class="cta" href="${esc(media(f))}" download="${esc(String(f).split('/').pop())}">${files.length > 1 ? 'PART ' + (k+1) + ' <em>&darr;</em>' : 'DOWNLOAD SET <em>FREE</em>'}</a>`).join('');
+      return `<article class="mon" id="set-${esc(s.id)}" data-name="${esc(String(s.artist).toLowerCase())}">
+        <div class="mon-bar"><span class="rec"><i aria-hidden="true"></i>REC</span><span>CH ${String(ch).padStart(2,'0')}</span></div>
+        <div class="screen">${screen(s, ch)}<div class="crt" aria-hidden="true"></div>
+          <div class="hud" aria-hidden="true"><span>${esc(short(e.date)).toUpperCase()}</span><span class="meter"><span></span><span></span><span></span><span></span></span><span>${esc(s.length || '')}</span></div>
+          <button class="play" type="button" data-play="${esc(s.id)}" aria-label="Play ${esc(s.artist)}'s edit"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
+        </div>
+        <div class="who"><h4>${esc(s.artist)}</h4>${meta ? `<p>${meta}</p>` : ''}</div>
+        <div class="acts">
+          <div class="parts">${dl}</div>
+          <button class="copy" type="button" data-copy="${esc(s.id)}">Copy link to this set</button>
+        </div>
+      </article>`;
+    }).join('');
+    return `<div class="night reveal" data-date="${esc(e.date)}">
+      <div class="night-head">
+        <div><p class="label">&gt; Flight log · ${esc(fmt(e.date))}</p><h3>${esc(e.title || short(e.date) + ' broadcast')}</h3></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">${e.closes ? `<span class="badge live" data-close="${e.closes.getTime()}">Downloads close in ${left(e.closes - now)}</span>` : `<span class="badge live">Free downloads open</span>`}</div>
       </div>
-    </article>`;
-  };
-
-  document.getElementById("demo").hidden = !demo;
-  document.getElementById("list").innerHTML = events.map(e => {
-    const n = (e.sets || []).length;
-    return `<section class="night" data-date="${esc(e.date)}">
-      <h2>${esc(fmt(e.date))}<small>${e.title ? esc(e.title) + " · " : ""}${n} set${n === 1 ? "" : "s"}</small></h2>
-      <div class="grid">${(e.sets || []).map(card).join("")}</div>
-    </section>`;
-  }).join("");
-
-  let night = "all";
-  const chips = document.getElementById("nights");
-  chips.innerHTML = [`<button type="button" data-d="all" aria-pressed="true">All nights</button>`]
-    .concat(events.map(e => `<button type="button" data-d="${esc(e.date)}" aria-pressed="false">${esc(short(e.date))}</button>`)).join("");
-
-  const q = document.getElementById("q");
-  const apply = () => {
-    const term = q.value.trim().toLowerCase();
-    let shown = 0;
-    document.querySelectorAll(".night").forEach(sec => {
-      let any = 0;
-      sec.querySelectorAll(".set").forEach(c => {
-        const ok = (night === "all" || sec.dataset.date === night) && (!term || c.dataset.name.includes(term));
-        c.hidden = !ok; if (ok) any++;
-      });
-      sec.hidden = !any; shown += any;
-    });
-    document.getElementById("empty").hidden = shown > 0;
-  };
-  q.addEventListener("input", apply);
-  chips.addEventListener("click", ev => {
-    const b = ev.target.closest("button"); if (!b) return;
-    night = b.dataset.d;
-    chips.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    apply();
-  });
-
-  const toastEl = document.getElementById("toast");
-  let tt;
-  const toast = msg => { toastEl.textContent = msg; toastEl.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove("on"), 2600); };
-
-  document.getElementById("list").addEventListener("click", async ev => {
-    const dl = ev.target.closest(".dl");
-    if (dl && demo) { ev.preventDefault(); toast("Sample only. On the live page this saves the full video."); return; }
-    if (dl) { toast("Download starting. Big files can take a few minutes."); return; }
-    const cp = ev.target.closest(".cp");
-    if (!cp) return;
-    const link = location.href.split("#")[0] + "#" + cp.dataset.id;
-    try { await navigator.clipboard.writeText(link); toast("Link to this set copied"); }
-    catch (e) { toast("Couldn't copy. Use the address bar instead."); }
-  });
-
-  const focusHash = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
-    document.querySelectorAll(".set.hit").forEach(c => c.classList.remove("hit"));
-    const el = id && document.getElementById(id);
-    if (el && el.classList.contains("set")) { el.classList.add("hit"); el.scrollIntoView({block: "center"}); }
-  };
-  window.addEventListener("hashchange", focusHash);
+      <div class="grid">${cards}</div>
+    </div>`;
+  }).join('');
+  $('#nights').innerHTML = [`<button type="button" data-d="all" aria-pressed="true">ALL</button>`]
+    .concat(events.map(e => `<button type="button" data-d="${esc(e.date)}" aria-pressed="false">${esc(short(e.date)).toUpperCase()}</button>`)).join('');
+  observe();
   focusHash();
+}
+
+/* ---- search + filters ---- */
+let night = 'all';
+function apply(){
+  const term = $('#q').value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll('.night').forEach(sec => {
+    let any = 0;
+    sec.querySelectorAll('.mon, .arow').forEach(c => {
+      const ok = (night === 'all' || sec.dataset.date === night) && (!term || c.dataset.name.includes(term));
+      c.hidden = !ok; if(ok) any++;
+    });
+    sec.hidden = !any; shown += any;
+  });
+  $('#empty').hidden = shown > 0;
+}
+$('#q').addEventListener('input', apply);
+$('#nights').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  night = b.dataset.d;
+  document.querySelectorAll('#nights button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  apply();
+});
+function focusHash(){
+  const id = decodeURIComponent(location.hash.slice(1));
+  const el = id && document.getElementById(id);
+  if(!el || !(el.classList.contains('mon') || el.classList.contains('arow'))) return;
+  el.classList.add('hit', 'on'); el.closest('.night')?.classList.add('on');
+  setTimeout(() => el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'center'}), 300);
+}
+addEventListener('hashchange', focusHash);
+
+/* ---- card actions ---- */
+$('#list').addEventListener('click', async e => {
+  const play = e.target.closest('[data-play]');
+  if(play){
+    const mon = play.closest('.mon'), v = mon.querySelector('video');
+    if(v){ if(v.paused){ v.controls = true; v.play().catch(()=>{}); mon.classList.add('live'); } else { v.pause(); mon.classList.remove('live'); } }
+    return;
+  }
+  if(e.target.closest('.parts a')){ toast('Download starting. If the video opens instead, use your browser\'s share or save button.'); return; }
+  const cp = e.target.closest('[data-copy]');
+  if(cp){
+    const url = 'https://clydemarley.live/nextwave/sets/#set-' + cp.dataset.copy;
+    try { await navigator.clipboard.writeText(url); toast('Link copied. Send it to the artist.'); }
+    catch(err){ toast(url); }
+  }
+});
+
+
+/* ---- download window countdowns ---- */
+setInterval(() => {
+  let crossed = false;
+  document.querySelectorAll('[data-close]').forEach(b => {
+    const ms = Number(b.dataset.close) - Date.now();
+    if(ms <= 0) crossed = true; else b.textContent = 'Downloads close in ' + left(ms);
+  });
+  if(crossed){ render(); apply(); }
+}, 30000);
+
+/* ---- motion: boot, title, reveals, tilt ---- */
+const bootLines = ['> ACCESSING SHIP ARCHIVE...', '> DECRYPTING TRANSMISSIONS', '> DOWNLOADS: FREE'];
+async function boot(){
+  const el = $('#boot');
+  if(reduce){ el.textContent = bootLines.join('\n'); return showHero(); }
+  let out = '';
+  for(const line of bootLines){
+    for(const ch of line){ out += ch; el.innerHTML = esc(out) + '<span class="cur"></span>'; await new Promise(r => setTimeout(r, 11)); }
+    out += '\n'; await new Promise(r => setTimeout(r, 90));
+  }
+  showHero();
+}
+function showHero(){
+  const t = $('#t'); t.classList.add('on');
+  setTimeout(() => t.classList.add('glitch'), 450);
+  document.querySelectorAll('.fade').forEach(el => setTimeout(() => el.classList.add('on'), 300 + el.dataset.d*140));
+}
+setInterval(() => { if(reduce) return; const t = $('#t'); t.classList.remove('glitch'); void t.offsetWidth; t.classList.add('glitch'); }, 7000);
+
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } }), {threshold:.08});
+function observe(){ document.querySelectorAll('.reveal:not(.on)').forEach((el,i) => { el.style.transitionDelay = (i%3)*90 + 'ms'; io.observe(el); }); }
+
+if(!reduce && matchMedia('(hover:hover)').matches){
+  document.addEventListener('pointermove', e => {
+    const c = e.target.closest('.tilt');
+    if(c){ const r = c.getBoundingClientRect(); const x = (e.clientX-r.left)/r.width-.5, y = (e.clientY-r.top)/r.height-.5; c.style.transform = `perspective(800px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`; }
+  });
+  document.addEventListener('pointerout', e => { const c = e.target.closest('.tilt'); if(c && !c.contains(e.relatedTarget)) c.style.transform = ''; });
+}
+
+/* ---- start ---- */
+function loadNights(){
+  return new Promise(res => {
+    if(!data.mediaBase) return res();
+    const tag = document.createElement('script');
+    tag.src = data.mediaBase + 'nights.js?v=' + Date.now();
+    tag.onload = tag.onerror = () => res();
+    document.head.appendChild(tag);
+    setTimeout(res, 5000);
+  });
+}
+async function start(){
+  const cfg = window.NEXT_WAVE || {};
+  data = {...cfg, events: (cfg.events || []).slice()};
+  data.mediaBase = String(data.mediaBase || '').trim().replace(/\/?$/, '/');
+  if(data.mediaBase === '/') data.mediaBase = '';
+  await loadNights();
+  /* nights published by the broadcast desk (nights.js in the media bucket); a night there replaces the same date */
+  const byDate = new Map(data.events.map(e => [e.date, e]));
+  (Array.isArray(window.NEXT_WAVE_NIGHTS) ? window.NEXT_WAVE_NIGHTS : []).forEach(e => { if(e && e.date && Array.isArray(e.sets)) byDate.set(e.date, {...e, fromDesk: true}); });
+  data.events = [...byDate.values()];
+  render(); apply();
+}
+boot(); start();
 }
 </script>
 </body>
