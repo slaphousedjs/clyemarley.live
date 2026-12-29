@@ -16,7 +16,7 @@ function cors(origin){
   return {
     'Access-Control-Allow-Origin': ORIGINS.includes(origin) ? origin : ORIGINS[0],
     'Access-Control-Allow-Methods': 'PUT, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Artist, X-Instagram, X-File-Name, X-Track, X-Batch',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Artist, X-Instagram, X-File-Name, X-Track, X-Batch, X-CRC32',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin'
   };
@@ -42,6 +42,7 @@ export default {
     const artist = decodeURIComponent(request.headers.get('X-Artist') || '').trim();
     const ig = decodeURIComponent(request.headers.get('X-Instagram') || '').trim();
     const track = Math.min(5, Math.max(1, parseInt(request.headers.get('X-Track') || '1', 10) || 1));
+    const crc = (request.headers.get('X-CRC32') || '').toLowerCase();
     const batch = slug(request.headers.get('X-Batch') || '').slice(0, 24) || Date.now().toString(36);
 
     if(!size || !request.body) return json({error: 'That file is empty.'}, 400, origin);
@@ -55,7 +56,7 @@ export default {
     const key = `${day}/${slug(artist).replace(/\./g, '-') || 'artist'}-${batch}/${track}-${base}${ext}`;
     await env.SUBMISSIONS.put(key, request.body, {
       httpMetadata: {contentType: type || 'application/octet-stream'},
-      customMetadata: {artist: artist.slice(0, 120), instagram: ig.slice(0, 60), original: name.slice(0, 200), track: String(track)}
+      customMetadata: {artist: artist.slice(0, 120), instagram: ig.slice(0, 60), original: name.slice(0, 200), track: String(track), ...(/^[0-9a-f]{8}$/.test(crc) ? {crc32: crc} : {})}
     });
     return json({ok: true, key}, 200, origin);
   }
