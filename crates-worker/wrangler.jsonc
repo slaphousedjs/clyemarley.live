@@ -1,0 +1,12 @@
+{
+  // Next Wave crates: password-protected zips of artists' tracks, for the iPad
+  "name": "nextwave-crates",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "preview_urls": false,
+  "r2_buckets": [
+    { "binding": "SUBMISSIONS", "bucket_name": "next-wave-submissions" }
+  ]
+  // Password: set the secret CRATE_PASSWORD in the Cloudflare dashboard (Settings > Variables and secrets).
+}
