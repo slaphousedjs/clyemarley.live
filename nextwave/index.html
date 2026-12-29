@@ -120,6 +120,20 @@ legend{font-size:13px;letter-spacing:4px;color:var(--muted);text-transform:upper
 .stepper button:hover{background:var(--amber-faint)}
 .stepper output{min-width:70px;text-align:center;font-family:var(--display);font-size:22px;color:var(--white)}
 .hint{font-size:14px;color:var(--muted);margin-left:14px}
+.tracks{margin:0 0 28px}
+.tracks>p{font-size:13px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin:0 0 4px}
+.tracks>small{display:block;font-size:14px;color:var(--muted);margin:0 0 12px}
+.tracks ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.slot{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px 8px 14px;background:var(--bg);border:1px dashed var(--amber-dim);overflow:hidden}
+.slot.has{border-style:solid;border-color:var(--amber)}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.slot b{font-family:var(--display);font-weight:400;font-size:12px;letter-spacing:2px;color:var(--amber);flex:none}
+.slot span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;color:var(--text)}
+.slot .rm{position:relative;z-index:2;flex:none;min-height:40px;min-width:44px;background:none;border:1px solid var(--amber-dim);color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+.slot .rm:hover{color:var(--white);border-color:var(--white)}
+.slot i{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--amber);transition:width .2s}
+.slot:focus-within{box-shadow:0 0 0 3px rgba(255,179,71,.25)}
+.tracks .err{display:block;margin-top:8px}
 .submit-row{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:10px}
 .status{font-size:14px;color:var(--amber);letter-spacing:2px}
 
@@ -252,6 +266,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
               <div class="f"><label for="aname">Artist name</label><input id="aname" name="artist_name"></div>
               <div class="f"><label for="link">Link to your music</label><input id="link" name="music_link" type="url" placeholder="https://"></div>
             </div>
+            <div class="tracks">
+              <p id="tracksH">Tracks for your set (optional)</p>
+              <small>Sets run 10 minutes, so send up to 5 tracks you want played. MP3, WAV, M4A or FLAC, up to 100 MB each.</small>
+              <ol id="tracks" aria-labelledby="tracksH"></ol>
+              <span class="err" id="tracksErr" aria-live="polite"></span>
+            </div>
           </div>
         </div>
 
@@ -325,6 +345,10 @@ const CONFIG = {
   // Where RSVPs get sent. Paste a Formspree (or similar) endpoint, e.g. 'https://formspree.io/f/xxxxxxx'.
   // Left blank, the form opens a pre-filled email to contactEmail instead.
   formEndpoint: 'https://formspree.io/f/xrpqroyz',
+  // Where artists' tracks are saved (a private Cloudflare R2 bucket behind the nextwave-upload Worker).
+  uploadEndpoint: 'https://nextwave-upload.slaphousedjs.workers.dev/upload',
+  maxTracks: 5,
+  maxTrackMB: 100,
   contactEmail: 'slaphousedjs@gmail.com',
   pageUrl: 'https://clydemarley.live/nextwave'
 };
@@ -486,6 +510,55 @@ form.querySelectorAll('input[name=role]').forEach(r => r.addEventListener('chang
   $('#'+id).removeAttribute('aria-invalid'); $('#'+id+'Err').textContent='';
 }));
 
+/* ---- track upload slots ---- */
+const AUDIO = /\.(mp3|wav|m4a|aac|flac|aif|aiff|ogg)$/i;
+function drawSlots(){
+  $('#tracks').innerHTML = Array.from({length: CONFIG.maxTracks}, (_, i) => `<li><label class="slot" id="slot${i+1}"><input type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.aif,.aiff,.ogg" aria-label="Track ${i+1}"><b>TRACK ${i+1}</b><span>Choose a file</span><button type="button" class="rm" hidden aria-label="Remove track ${i+1}">✕</button><i></i></label></li>`).join('');
+}
+drawSlots();
+$('#tracks').addEventListener('change', e => {
+  const inp = e.target.closest('input[type=file]'); if(!inp) return;
+  const slot = inp.closest('.slot'), f = inp.files[0];
+  $('#tracksErr').textContent = '';
+  if(f && !AUDIO.test(f.name) && !/^audio\//.test(f.type)){ inp.value = ''; $('#tracksErr').textContent = `${f.name} isn't an audio file. Send MP3, WAV, M4A or FLAC.`; }
+  else if(f && f.size > CONFIG.maxTrackMB * 1048576){ inp.value = ''; $('#tracksErr').textContent = `${f.name} is over ${CONFIG.maxTrackMB} MB. Try an MP3 or a shorter file.`; }
+  const g = inp.files[0];
+  slot.classList.toggle('has', !!g);
+  slot.querySelector('span').textContent = g ? `${g.name} · ${(g.size/1048576).toFixed(1)} MB` : 'Choose a file';
+  slot.querySelector('.rm').hidden = !g;
+});
+$('#tracks').addEventListener('click', e => {
+  const rm = e.target.closest('.rm'); if(!rm) return;
+  e.preventDefault();
+  const slot = rm.closest('.slot'), inp = slot.querySelector('input');
+  inp.value = ''; inp.dispatchEvent(new Event('change', {bubbles:true}));
+});
+function chosenTracks(){ return [...$('#tracks').querySelectorAll('input[type=file]')].map((inp, i) => ({file: inp.files[0], n: i+1, slot: inp.closest('.slot')})).filter(t => t.file); }
+/* checksum so the tracks can be zipped for the iPad later without re-reading them */
+const CRC_T = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+async function fileCrc(file){
+  let c = 0xFFFFFFFF; const rd = file.stream().getReader();
+  for(;;){ const {done, value} = await rd.read(); if(done) break; for(let i = 0; i < value.length; i++) c = CRC_T[(c ^ value[i]) & 0xFF] ^ (c >>> 8); }
+  return ((c ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, '0');
+}
+function sendTrack(t, meta, onProgress){
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', CONFIG.uploadEndpoint);
+    x.setRequestHeader('Content-Type', t.file.type || 'application/octet-stream');
+    x.setRequestHeader('X-File-Name', encodeURIComponent(t.file.name));
+    x.setRequestHeader('X-Artist', encodeURIComponent(meta.artist));
+    x.setRequestHeader('X-Instagram', encodeURIComponent(meta.ig));
+    x.setRequestHeader('X-Track', String(t.n));
+    x.setRequestHeader('X-Batch', meta.batch);
+    if(t.crc) x.setRequestHeader('X-CRC32', t.crc);
+    x.upload.onprogress = e => { if(e.lengthComputable) onProgress(e.loaded / e.total); };
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch(e){} x.status === 200 && j.ok ? res(j.key) : rej(new Error(j.error || 'Upload failed.')); };
+    x.onerror = () => rej(new Error('Connection dropped during the upload.'));
+    x.send(t.file);
+  });
+}
+
 function validate(){
   let ok = true;
   const n = $('#name'), e = $('#email');
@@ -528,7 +601,29 @@ form.addEventListener('submit', async (ev) => {
   };
   data.id = crewId(data.email + data.name);
   const btn = $('#send'), st = $('#status');
+  const tracks = data.role === 'Artist' ? chosenTracks() : [];
   btn.disabled = true; st.textContent = 'TRANSMITTING...';
+  if(tracks.length){
+    const meta = {artist: data.artist_name || data.name, ig: data.instagram, batch: data.id.toLowerCase() + '-' + Date.now().toString(36)};
+    const sent = [];
+    try{
+      for(const [k, t] of tracks.entries()){
+        const bar = t.slot.querySelector('i');
+        st.textContent = `CHECKING TRACK ${k+1} OF ${tracks.length}...`;
+        try { t.crc = await fileCrc(t.file); } catch(e){ t.crc = ''; }
+        await sendTrack(t, meta, p => { bar.style.width = (p*100).toFixed(0) + '%'; st.textContent = `UPLOADING TRACK ${k+1} OF ${tracks.length} · ${Math.round(p*100)}%`; });
+        sent.push(`${t.n}. ${t.file.name}`);
+      }
+    } catch(err){
+      st.textContent = '';
+      $('#tracksErr').textContent = `${err.message} Your RSVP wasn't sent yet. Try again, or remove that track.`;
+      btn.disabled = false;
+      return;
+    }
+    data.tracks = sent.join(' | ');
+    data.tracks_folder = meta.batch;
+    st.textContent = 'TRANSMITTING...';
+  }
   try{
     if(CONFIG.formEndpoint){
       const r = await fetch(CONFIG.formEndpoint, {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify(data)});
@@ -555,7 +650,7 @@ if(saved && saved.name){ showPass(saved); window.scrollTo(0,0); }
 $('#again').onclick = () => {
   store.del('nextwave-rsvp');
   $('#passWrap').classList.remove('show'); form.style.display = ''; form.reset(); setCrew(1);
-  $('#send').disabled = false; $('#artistBox').classList.remove('open');
+  $('#send').disabled = false; $('#artistBox').classList.remove('open'); drawSlots(); $('#tracksErr').textContent = '';
   steps.forEach((s,i) => s.classList.toggle('on', i===0));
   $('#name').focus();
 };
