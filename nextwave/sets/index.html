@@ -209,7 +209,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
         <div class="chips" id="nights" role="group" aria-label="Pick a night"></div>
       </div>
       <div id="list"></div>
-      <p id="empty" hidden>No sets match that search.</p>
+      <p id="empty" hidden>No close match. Try part of the artist's name or their Instagram handle.</p>
     </div>
   </section>
 </main>
@@ -331,7 +331,7 @@ function render(){
     if(!e.open){
       const rows = (e.sets||[]).map(s => {
         const yt = s.youtube || e.youtube || data.youtube;
-        return `<div class="arow" id="set-${esc(s.id)}" data-name="${esc(String(s.artist).toLowerCase())}"><b>${esc(s.artist)}</b>${yt ? `<a href="${esc(yt)}" target="_blank" rel="noopener">Watch on YouTube</a>` : `<span>On YouTube soon</span>`}</div>`;
+        return `<div class="arow" id="set-${esc(s.id)}" data-name="${esc(s.artist)}" data-ig="${esc(s.ig || '')}"><b>${esc(s.artist)}</b>${yt ? `<a href="${esc(yt)}" target="_blank" rel="noopener">Watch on YouTube</a>` : `<span>On YouTube soon</span>`}</div>`;
       }).join('');
       return `<div class="night archived reveal" data-date="${esc(e.date)}">
         <div class="night-head">
@@ -346,7 +346,7 @@ function render(){
       const files = filesOf(s);
       const meta = [s.ig, s.length, files.length > 1 && `${files.length} parts`].filter(Boolean).map(esc).join(' · ');
       const dl = files.map((f, k) => `<a class="cta" href="${esc(media(f))}" download="${esc(String(f).split('/').pop())}">${files.length > 1 ? 'PART ' + (k+1) + ' <em>&darr;</em>' : 'DOWNLOAD SET <em>FREE</em>'}</a>`).join('');
-      return `<article class="mon" id="set-${esc(s.id)}" data-name="${esc(String(s.artist).toLowerCase())}">
+      return `<article class="mon" id="set-${esc(s.id)}" data-name="${esc(s.artist)}" data-ig="${esc(s.ig || '')}">
         <div class="mon-bar"><span class="rec"><i aria-hidden="true"></i>REC</span><span>CH ${String(ch).padStart(2,'0')}</span></div>
         <div class="screen">${screen(s, ch)}<div class="crt" aria-hidden="true"></div>
           <div class="hud" aria-hidden="true"><span>${esc(short(e.date)).toUpperCase()}</span><span class="meter"><span></span><span></span><span></span><span></span></span><span>${esc(s.length || '')}</span></div>
@@ -375,13 +375,51 @@ function render(){
 
 /* ---- search + filters ---- */
 let night = 'all';
+/* close-match search: ignores case, spaces, punctuation and @, and allows small typos */
+const norm = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+function dist(a, b, max){
+  /* edit distance with swapped letters counted as one edit; stops early past max */
+  const m = a.length, n = b.length;
+  if(Math.abs(m - n) > max) return max + 1;
+  let p2 = [], p = Array.from({length:n+1}, (_, j) => j);
+  for(let i = 1; i <= m; i++){
+    const c = [i]; let low = i;
+    for(let j = 1; j <= n; j++){
+      const cost = a[i-1] === b[j-1] ? 0 : 1;
+      let v = Math.min(p[j] + 1, c[j-1] + 1, p[j-1] + cost);
+      if(i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) v = Math.min(v, p2[j-2] + 1);
+      c[j] = v; if(v < low) low = v;
+    }
+    if(low > max) return max + 1;
+    p2 = p; p = c;
+  }
+  return p[n];
+}
+function close(term, ...fields){
+  const t = norm(term);
+  if(!t) return true;
+  const max = t.length <= 3 ? 0 : t.length <= 6 ? 1 : 2;
+  const words = String(term).toLowerCase().split(/[\s@._-]+/).map(norm).filter(Boolean);
+  return fields.some(f => {
+    const full = norm(f);
+    if(!full) return false;
+    if(full.includes(t)) return true;
+    /* typo match against any stretch of the name about as long as the search */
+    for(let L = Math.max(1, t.length - max); L <= t.length + max; L++)
+      for(let k = 0; k + L <= full.length; k++)
+        if(dist(t, full.slice(k, k + L), max) <= max) return true;
+    /* every searched word close to some word of the name, like "nando smooth" */
+    const fw = String(f).toLowerCase().split(/[\s@._-]+/).map(norm).filter(Boolean);
+    return words.length > 1 && words.every(w => fw.some(x => x.startsWith(w) || dist(w, x.slice(0, Math.max(w.length, Math.min(x.length, w.length + 2))), w.length <= 3 ? 0 : 1) <= (w.length <= 3 ? 0 : 1)));
+  });
+}
 function apply(){
-  const term = $('#q').value.trim().toLowerCase();
+  const term = $('#q').value.trim();
   let shown = 0;
   document.querySelectorAll('.night').forEach(sec => {
     let any = 0;
     sec.querySelectorAll('.mon, .arow').forEach(c => {
-      const ok = (night === 'all' || sec.dataset.date === night) && (!term || c.dataset.name.includes(term));
+      const ok = (night === 'all' || sec.dataset.date === night) && close(term, c.dataset.name, c.dataset.ig);
       c.hidden = !ok; if(ok) any++;
     });
     sec.hidden = !any; shown += any;
