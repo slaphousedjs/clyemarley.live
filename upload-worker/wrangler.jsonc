@@ -1,0 +1,13 @@
+{
+  // Next Wave music upload: receives artists' tracks from the RSVP page
+  "name": "nextwave-upload",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "r2_buckets": [
+    { "binding": "SUBMISSIONS", "bucket_name": "next-wave-submissions" }
+  ],
+  "ratelimits": [
+    { "name": "UPLOAD_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ]
+}
